@@ -22,6 +22,16 @@ class blea extends eqLogic {
 	public static $_widgetPossibility = array('custom' => true);
 	public static $_version = '2.9';
 	public static $_bluepy_version = '1.1.4';
+	/* Environnement virtuel Python créé par resources/install_apt.sh (hors du plugin) */
+	const VENV_PATH = '/opt/blea-venv';
+
+	/**
+	 * Interpréteur Python du démon : celui du venv s'il existe, sinon python3 système.
+	 */
+	public static function getPython() {
+		$venv = self::VENV_PATH . '/bin/python3';
+		return is_executable($venv) ? $venv : '/usr/bin/python3';
+	}
 
 	public static function cronDaily(){
 		self::deamon_stop();
@@ -326,7 +336,7 @@ class blea extends eqLogic {
 		$user=$remoteObject->getConfiguration('remoteUser');
 		$device=$remoteObject->getConfiguration('remoteDevice');
 		$script_path = '/home/'.$user.'/blead/resources/blead';
-		$cmd = '/usr/bin/python3 ' . $script_path . '/blead.py';
+		$cmd = self::VENV_PATH . '/bin/python3 ' . $script_path . '/blead.py';
 		$cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel('blea'));
 		$cmd .= ' --device ' . $device;
 		$cmd .= ' --socketport ' . config::byKey('socketport', 'blea');
@@ -447,10 +457,13 @@ class blea extends eqLogic {
 		$return['log'] = 'blea_update';
 		$return['progress_file'] = jeedom::getTmpFolder('blea') . '/dependance';
 		$return['state'] = 'ok';
-		if (exec(system::getCmdSudo() . system::get('cmd_check') . '-E "python3\-serial|python3\-requests|python3\-pyudev|rfkill" | wc -l') < 4) {
+		if (exec(system::getCmdSudo() . system::get('cmd_check') . '-E "python3\-venv|bluez|rfkill" | wc -l') < 3) {
 			$return['state'] = 'nok';
 		}
-		if (exec(system::getCmdSudo() . 'pip3 list | grep -E "pyudev|pyserial|requests|bluepy" | wc -l') < 4) {
+		$venv_python = self::VENV_PATH . '/bin/python3';
+		if (!is_executable($venv_python)) {
+			$return['state'] = 'nok';
+		} else if (exec(system::getCmdSudo() . $venv_python . ' -m pip list 2>/dev/null | grep -iE "^(pyudev|pyserial|requests|bluepy|pycryptodome) " | wc -l') < 5) {
 			$return['state'] = 'nok';
 		}
 		return $return;
@@ -475,7 +488,7 @@ class blea extends eqLogic {
 		}
 		$port = jeedom::getBluetoothMapping(config::byKey('port', 'blea'));
 		$blea_path = realpath(dirname(__FILE__) . '/../../resources/blead');
-		$cmd = 'sudo /usr/bin/python3 ' . $blea_path . '/blead.py';
+		$cmd = 'sudo ' . self::getPython() . ' ' . $blea_path . '/blead.py';
 		$cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel('blea'));
 		$cmd .= ' --device ' . $port;
 		$cmd .= ' --socketport ' . config::byKey('socketport', 'blea');
