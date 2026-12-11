@@ -6,6 +6,7 @@
 
 # 11/12/2026
 
+- Correction du bouton **Ajouter une commande** dans l'onglet Commandes
 - Correction de la lecture de la batterie du Xiaomi LYWSD02
 
 # 23/05/2025
