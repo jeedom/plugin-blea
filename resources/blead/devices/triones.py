@@ -71,7 +71,7 @@ class Triones():
 			notification.subscribe(NOTIF_TIMEOUT)
 			return
 		except (BTLEDisconnectError, BTLEInternalError):
-			logging.debug(f'Device disconnected, remove the connection')
+			logging.debug('Device disconnected, remove the connection')
 			conn.disconnect(True)
 			if mac in globals.KEEPED_CONNECTION:
 				del globals.KEEPED_CONNECTION[mac]
