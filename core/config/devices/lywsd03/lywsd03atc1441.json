@@ -61,18 +61,6 @@
 					"dashboard": "line",
 					"mobile": "line"
 				}
-            },
-            {
-                "name": "Refresh",
-                "type": "action",
-                "subtype": "other",
-                "display": {
-                    "generic_type": "GENERIC"
-                },
-                "isVisible": 1,
-                "isHistorized": 0,
-                "unite": "",
-                "logicalId": "refresh"
             }
         ],
 		"compatibility": [

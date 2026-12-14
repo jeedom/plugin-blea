@@ -58,7 +58,7 @@ class WiserShutter():
 				nameStr = name.decode()
 				logging.info('WiserShutter--readStatus() : read name=%s and paired=%s', nameStr, str(paired))
 			else:
-				logging.error('WiserShutter--readStatus() : error read current status for %s!')
+				logging.error('WiserShutter--readStatus() : error read current status for %s!', conn.mac)
 				return None
 			return(nameStr,paired)
 		return None
@@ -86,9 +86,8 @@ class WiserShutter():
 
 	def initConnection(self, mac):
 		logging.debug('WiserShutter--initConnection() for %s ', mac)
-		tupleVal = utils.getConnection(mac)
-		if tupleVal:
-			(conn, reuse) = tupleVal
+		(conn, reuse) = utils.getConnection(mac)
+		if conn:
 			tupleVal = self.readStatus(conn)
 			if tupleVal:
 				(name, paired) = tupleVal
@@ -97,11 +96,13 @@ class WiserShutter():
 					return (conn,name)
 				else:
 					logging.error("WiserShutter--initConnection(): Action received on not appaired shutter %s, do nothing !", mac)
-					return (None,None)
+			# statut illisible ou volet non appairé : ne pas laisser la connexion ouverte
+			conn.disconnect()
 		return (None,None)
 
 	def sendCommand(self,mac,action,value = None):
 		result={}
+		conn = None
 		try:
 			globals.PENDING_ACTION = True
 			globals.KNOWN_DEVICES[mac.upper()]['islocked'] = 1
@@ -163,11 +164,11 @@ class WiserShutter():
 		# b6-02-01-00-20-00-0b-00-00-00-00-09-07-00-01-0000000000000000000000
 		# standard status = 
 		# b6-02-01-00-20-00-0b-00-00-00-00-09-06-00-00-0000000000000000000000
-		status = manuf[24:26]
-		logging.debug('WiserShutter--parse() : operation=%s position=%s',operation,position)
+		pairing = (manuf[24:26] == '07')
+		logging.debug('WiserShutter--parse() : operation=%s position=%s pairing=%s',operation,position,str(pairing))
 		status = None
 
-		if status == '07':
+		if pairing:
 			logging.info('WiserShutter--parse() : Appairing in progress ... please start refresh.')
 		else:
 			if operation == '00':
@@ -226,6 +227,7 @@ class WiserShutter():
 	def read(self,mac):
 		result={}
 		result['id'] = mac
+		conn = None
 
 		try:
 			globals.PENDING_ACTION = True
@@ -246,10 +248,9 @@ class WiserShutter():
 		finally:
 			
 			globals.PENDING_ACTION = False
-		#	globals.KNOWN_DEVICES[mac.upper()]['islocked'] = 0
-			#if conn.isconnected:
-			#	logging.debug('WiserShutter--sendCommand() close connection')
-			#	conn.disconnect()
+			if conn and conn.isconnected:
+				logging.debug('WiserShutter--read() close connection')
+				conn.disconnect()
 		return result
 
 globals.COMPATIBILITY.append(WiserShutter)

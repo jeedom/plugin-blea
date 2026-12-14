@@ -53,21 +53,22 @@ class Triones():
 
 			if type == 'brightness':
 				logging.debug(f'Set the Triones brightness to {value}')
-				current_state = globals.LAST_STORAGE[mac] if globals.LAST_STORAGE else {}
-				color = current_state["color"] if "color" in current_state else '#ffffff'
+				current_state = globals.LAST_STORAGE.get(mac, {})
+				color = current_state.get('color', '#ffffff')
 				colors = list(map(lambda c: int(c, 16), [color[1:3], color[3:5], color[5:7]]))
+				if max(colors) == 0:
+					# Couleur mémorisée noire : on repart du blanc pour éviter une division par zéro
+					colors = [255, 255, 255]
 				current_brightness = max(colors) * 100 / 255
 				colors = map(lambda c: format(round(c * int(value) / current_brightness), 'x').zfill(2), colors)
 				color = ''.join(colors)
 				logging.debug(f'Set the Triones color to: {color}')
-				self._write_data(conn, f'56{color}00f0aa')    
-        
+				self._write_data(conn, f'56{color}00f0aa')
+
 			# Trigger the status notification
 			self._write_data(conn, 'ef0177')
 			notification = Notification(conn,Triones)
 			notification.subscribe(NOTIF_TIMEOUT)
-
-			conn.disconnect()
 			return
 		except (BTLEDisconnectError, BTLEInternalError):
 			logging.debug(f'Device disconnected, remove the connection')
@@ -81,22 +82,23 @@ class Triones():
 	def read(self,mac,connection=''):
 		logging.debug('Read data for Triones')
 		result = {}
+		conn = None
 		try:
-			conn = utils.getConnection(mac)
+			conn,_ = utils.getConnection(mac)
 			if not conn:
 				return
-                  
-			# Trigger the status notification
+
+			# Trigger the status notification (l'état est remonté par handlenotification,
+			# la connexion est fermée par Notification à la fin du délai)
 			self._write_data(conn, 'ef0177')
 			notification = Notification(conn,Triones)
 			notification.subscribe(NOTIF_TIMEOUT)
 
 		except Exception as e:
 			logging.debug(str(e))
-			conn.disconnect()
+			if conn:
+				conn.disconnect(True)
 			return
-		logging.debug(str(result))
-		conn.disconnect()
 		result['id'] = mac
 		return result
 

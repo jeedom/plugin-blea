@@ -10,10 +10,13 @@ class BeeWiBBW200():
 		
 	def readDataString(self,value):
 		logging.debug('BBW200--readDataString() : %s',value.hex())
-		
+		if len(value) < 10:
+			logging.debug('BBW200--readDataString() : trame trop courte (%s octets)', len(value))
+			return {'present': 1}
+
 		temperature = value[2]*256 + value[1]
 
-		if (temperature > 0x8000):
+		if (temperature >= 0x8000):
 			temperature = temperature - 0x10000
 
 		temperature = temperature / 10.0
@@ -49,7 +52,8 @@ class BeeWiBBW200():
 	
 	def read(self,mac):
 		result={}
-		if 'present' in globals.SEEN_DEVICES[mac.upper()] and globals.SEEN_DEVICES[mac.upper()]['present'] == 1:
+		conn = None
+		if globals.SEEN_DEVICES.get(mac.upper(), {}).get('present') == 1:
 			try:
 				logging.debug('BBW200--read() Creating a new connection for %s', mac)
 				conn = Connector(mac)
@@ -67,7 +71,7 @@ class BeeWiBBW200():
 			except Exception as e:
 				logging.exception(str(e))
 				
-			if conn.isconnected:
+			if conn and conn.isconnected:
 				logging.debug('BBW200--read() close connection')
 				conn.disconnect()
 		else:

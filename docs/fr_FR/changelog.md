@@ -4,6 +4,13 @@
 >
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte
 
+# 14/12/2026
+
+- Nouveau modèle : Xiaomi LYWSD03MMC avec firmware alternatif atc1441 ou pvvx (mesures reçues en advertising, sans bindkey)
+- Nouveau modèle : ruban LED Triones RGB
+- Nouveau modèle : capteur température/humidité BeeWi BBW200 (Otio)
+- Nouveau modèle : volet roulant Schneider Wiser Odace
+
 # 11/12/2026
 
 - Correction du bouton **Ajouter une commande** dans l'onglet Commandes
