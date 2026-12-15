@@ -21,8 +21,8 @@
 	"maxDependancyInstallTime": 60,
 	"hasOwnDeamon": true,
 	"hasDependency": true,
-	"changelog": "https://doc.jeedom.com/#language#/plugins/automation protocol/blea/changelog",
-	"documentation": "https://doc.jeedom.com/#language#/plugins/automation protocol/blea/",
+	"changelog": "https://doc.jeedom.com/plugins/automation protocol/blea/#language#/changelog",
+	"documentation": "https://doc.jeedom.com/plugins/automation protocol/blea/#language#/",
 	"language": [
 		"de_DE",
 		"en_US",
@@ -40,6 +40,6 @@
 		"mobile",
 		"v4"
 	],
-	"changelog_beta": "https://doc.jeedom.com/#language#/plugins/automation protocol/blea/beta/changelog",
-	"documentation_beta": "https://doc.jeedom.com/#language#/plugins/automation protocol/blea/beta"
+	"changelog_beta": "https://doc.jeedom.com/plugins/automation protocol/blea/beta/#language#/changelog",
+	"documentation_beta": "https://doc.jeedom.com/plugins/automation protocol/blea/beta/#language#/"
 }
